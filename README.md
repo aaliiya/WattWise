@@ -93,7 +93,8 @@ WattWise bridges the gap between energy awareness and practical implementation, 
 Reduce electricity costs
 Improve energy efficiency
 Make informed renewable investments
-📜 License
+
+## 📜 License
 
 This project is for academic and educational purposes.
 
