@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WattWise — Smart Energy Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="wattwise.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+
+  <!-- ════════════════════════════════════ LOADER ════════════════════════════════════ -->
+  <div id="loader" class="loader-overlay">
+    <div class="loader-box">
+      <div class="loader-ring"></div>
+      <div class="loader-ring loader-ring--2"></div>
+      <div class="loader-icon">⚡</div>
+      <p class="loader-text">Initializing WattWise</p>
+      <div class="loader-bar"><div class="loader-fill" id="loaderFill"></div></div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════ TOAST ════════════════════════════════════ -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- ════════════════════════════════════ NAVBAR ════════════════════════════════════ -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-inner">
+      <a class="nav-brand" href="#home">
+        <span class="brand-icon">⚡</span>
+        <span class="brand-name">Watt<span class="brand-accent">Wise</span></span>
+      </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#home" class="nav-link active" data-section="home">Home</a></li>
+        <li><a href="#analyzer" class="nav-link" data-section="analyzer">Analyzer</a></li>
+        <li><a href="#dashboard" class="nav-link" data-section="dashboard">Dashboard</a></li>
+        <li><a href="#insights" class="nav-link" data-section="insights">Insights</a></li>
+        <li><a href="#export" class="nav-link" data-section="export">Export</a></li>
+      </ul>
+      <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ════════════════════════════════════ HOME ════════════════════════════════════ -->
+  <section id="home" class="section hero-section">
+    <div class="hero-bg-grid"></div>
+    <div class="hero-particles" id="heroParticles"></div>
+    <div class="hero-content reveal">
+      <div class="hero-badge">
+        <span class="badge-dot"></span>
+        India's Most Advanced Energy Intelligence Platform
+      </div>
+      <h1 class="hero-title">
+        Know Your Energy.<br />
+        <span class="title-gradient">Slash Your Bills.</span>
+      </h1>
+      <p class="hero-subtitle">
+        WattWise runs real-world simulations of your household's energy footprint, models solar and wind installations, computes ROI to the rupee, and surfaces the precise actions that will save you the most money — starting today.
+      </p>
+      <div class="hero-actions">
+        <a href="#analyzer" class="btn btn-primary">
+          <span>Start Analysis</span>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a href="#dashboard" class="btn btn-ghost">View Dashboard</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <span class="stat-num" data-target="20">0</span><span class="stat-unit">+</span>
+          <p>Appliance Types</p>
+        </div>
+        <div class="hero-stat-divider"></div>
+        <div class="hero-stat">
+          <span class="stat-num" data-target="85">0</span><span class="stat-unit">%</span>
+          <p>Bill Reduction</p>
+        </div>
+        <div class="hero-stat-divider"></div>
+        <div class="hero-stat">
+          <span class="stat-num" data-target="10">0</span><span class="stat-unit">yr</span>
+          <p>Profit Horizon</p>
+        </div>
+      </div>
+    </div>
+    <div class="hero-visual reveal-right">
+      <div class="energy-globe">
+        <div class="globe-ring globe-ring--1"></div>
+        <div class="globe-ring globe-ring--2"></div>
+        <div class="globe-ring globe-ring--3"></div>
+        <div class="globe-core">
+          <span class="globe-icon">☀</span>
+        </div>
+        <div class="orbit-dot orbit-dot--1">💡</div>
+        <div class="orbit-dot orbit-dot--2">🌬</div>
+        <div class="orbit-dot orbit-dot--3">⚡</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════ ANALYZER ════════════════════════════════════ -->
+  <section id="analyzer" class="section analyzer-section">
+    <div class="section-header reveal">
+      <span class="section-tag">Step 01</span>
+      <h2 class="section-title">Energy Analyzer</h2>
+      <p class="section-sub">Add your appliances, configure usage hours, and let WattWise do the rest.</p>
+    </div>
+
+    <!-- Config Row -->
+    <div class="config-row reveal">
+      <div class="config-card">
+        <label class="config-label">
+          <span class="label-icon">🏠</span> Household Name
+        </label>
+        <input type="text" id="householdName" class="config-input" placeholder="My Home" value="My Home" />
+      </div>
+      <div class="config-card">
+        <label class="config-label">
+          <span class="label-icon">💰</span> Electricity Rate
+        </label>
+        <div class="rate-slider-wrap">
+          <input type="range" id="electricityRate" class="rate-slider" min="4" max="10" step="0.5" value="7" oninput="updateRateDisplay(this.value)" />
+          <span class="rate-display" id="rateDisplay">₹7.00/kWh</span>
+        </div>
+      </div>
+      <div class="config-card">
+        <label class="config-label">
+          <span class="label-icon">📅</span> Analysis Month
+        </label>
+        <input type="month" id="analysisMonth" class="config-input" />
+      </div>
+    </div>
+
+    <!-- Appliance Grid -->
+    <div class="appliance-panel reveal">
+      <div class="panel-header">
+        <h3 class="panel-title">Appliance Inventory</h3>
+        <button class="btn btn-sm btn-outline" onclick="addCustomAppliance()">+ Add Custom</button>
+      </div>
+
+      <div class="appliance-table-wrap">
+        <table class="appliance-table" id="applianceTable">
+          <thead>
+            <tr>
+              <th>Appliance</th>
+              <th>Wattage</th>
+              <th>Qty</th>
+              <th>Hrs/Day</th>
+              <th>kWh/Day</th>
+              <th>kWh/Month</th>
+              <th>Monthly Cost</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="applianceBody">
+            <!-- Dynamically populated -->
+          </tbody>
+        </table>
+      </div>
+
+      <div class="appliance-totals" id="applianceTotals">
+        <div class="total-chip">
+          <span class="chip-label">Daily Total</span>
+          <span class="chip-val" id="totalDaily">0 kWh</span>
+        </div>
+        <div class="total-chip">
+          <span class="chip-label">Monthly Total</span>
+          <span class="chip-val" id="totalMonthly">0 kWh</span>
+        </div>
+        <div class="total-chip">
+          <span class="chip-label">Yearly Total</span>
+          <span class="chip-val" id="totalYearly">0 kWh</span>
+        </div>
+        <div class="total-chip highlight">
+          <span class="chip-label">Monthly Bill</span>
+          <span class="chip-val" id="totalBill">₹0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Renewable Config -->
+    <div class="renewable-panel reveal">
+      <div class="panel-header">
+        <h3 class="panel-title">Renewable System Designer</h3>
+      </div>
+      <div class="renewable-grid">
+        <div class="renewable-card solar-card">
+          <div class="ren-header">
+            <span class="ren-icon">☀</span>
+            <h4>Solar System</h4>
+          </div>
+          <div class="ren-field">
+            <label>Cost per kW (₹)</label>
+            <div class="range-input-wrap">
+              <input type="range" id="solarCostPerKW" min="55000" max="85000" step="1000" value="70000" oninput="updateSolarCost(this.value)" />
+              <span id="solarCostDisplay" class="range-display">₹70,000</span>
+            </div>
+          </div>
+          <div class="ren-stats-mini" id="solarStatsMini">
+            <div class="mini-stat"><span>Required Size</span><strong id="solarKW">—</strong></div>
+            <div class="mini-stat"><span>Install Cost</span><strong id="solarCost">—</strong></div>
+            <div class="mini-stat"><span>Generation/yr</span><strong id="solarGen">—</strong></div>
+          </div>
+        </div>
+        <div class="renewable-card wind-card">
+          <div class="ren-header">
+            <span class="ren-icon">🌬</span>
+            <h4>Wind System</h4>
+          </div>
+          <div class="ren-field">
+            <label>Cost per kW (₹)</label>
+            <div class="range-input-wrap">
+              <input type="range" id="windCostPerKW" min="70000" max="100000" step="1000" value="85000" oninput="updateWindCost(this.value)" />
+              <span id="windCostDisplay" class="range-display">₹85,000</span>
+            </div>
+          </div>
+          <div class="ren-stats-mini" id="windStatsMini">
+            <div class="mini-stat"><span>Required Size</span><strong id="windKW">—</strong></div>
+            <div class="mini-stat"><span>Install Cost</span><strong id="windCost">—</strong></div>
+            <div class="mini-stat"><span>Generation/yr</span><strong id="windGen">—</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Analyze Button -->
+    <div class="analyze-cta reveal">
+      <button class="btn btn-primary btn-large" onclick="runAnalysis()">
+        <span class="btn-icon">⚡</span>
+        Run Full Analysis
+      </button>
+      <button class="btn btn-ghost btn-large" onclick="resetAll()">Reset All</button>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════ DASHBOARD ════════════════════════════════════ -->
+  <section id="dashboard" class="section dashboard-section">
+    <div class="section-header reveal">
+      <span class="section-tag">Step 02</span>
+      <h2 class="section-title">Energy Dashboard</h2>
+      <p class="section-sub">Visual breakdown of your consumption, costs, and renewable impact.</p>
+    </div>
+
+    <!-- Summary KPIs -->
+    <div class="kpi-grid reveal" id="kpiGrid">
+      <div class="kpi-card">
+        <div class="kpi-icon kpi-icon--blue">⚡</div>
+        <div class="kpi-body">
+          <span class="kpi-label">Monthly Consumption</span>
+          <span class="kpi-value" id="kpiMonthly">—</span>
+          <span class="kpi-sub" id="kpiMonthlyYr">— / year</span>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon kpi-icon--red">💸</div>
+        <div class="kpi-body">
+          <span class="kpi-label">Current Monthly Bill</span>
+          <span class="kpi-value" id="kpiBill">—</span>
+          <span class="kpi-sub" id="kpiBillYr">— / year</span>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon kpi-icon--green">🌱</div>
+        <div class="kpi-body">
+          <span class="kpi-label">Bill After Solar</span>
+          <span class="kpi-value" id="kpiNewBill">—</span>
+          <span class="kpi-sub" id="kpiSaving">— saved/month</span>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon kpi-icon--yellow">📈</div>
+        <div class="kpi-body">
+          <span class="kpi-label">Solar Payback Period</span>
+          <span class="kpi-value" id="kpiPayback">—</span>
+          <span class="kpi-sub" id="kpiROI">— ROI/year</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="charts-row reveal">
+      <div class="chart-card">
+        <div class="chart-head">
+          <h4>Appliance Usage Breakdown</h4>
+          <span class="chart-tag">Monthly kWh</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="barChart"></canvas>
+        </div>
+      </div>
+      <div class="chart-card chart-card--sm">
+        <div class="chart-head">
+          <h4>Energy Distribution</h4>
+          <span class="chart-tag">% Share</span>
+        </div>
+        <div class="chart-wrap doughnut-wrap">
+          <canvas id="doughnutChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Before / After Comparison -->
+    <div class="comparison-panel reveal" id="comparisonPanel">
+      <h3 class="panel-title center-title">Before vs. After Installation</h3>
+      <div class="comparison-grid">
+        <div class="compare-col compare-col--before">
+          <div class="compare-label">
+            <span class="compare-dot before-dot"></span> Before
+          </div>
+          <div class="compare-metric">
+            <span>Monthly Bill</span>
+            <strong id="cmpBefore1">—</strong>
+          </div>
+          <div class="compare-metric">
+            <span>Yearly Bill</span>
+            <strong id="cmpBefore2">—</strong>
+          </div>
+          <div class="compare-metric">
+            <span>5-Year Cost</span>
+            <strong id="cmpBefore3">—</strong>
+          </div>
+          <div class="compare-metric">
+            <span>10-Year Cost</span>
+            <strong id="cmpBefore4">—</strong>
+          </div>
+        </div>
+        <div class="compare-arrow">
+          <div class="arrow-circle">→</div>
+        </div>
+        <div class="compare-col compare-col--after">
+          <div class="compare-label">
+            <span class="compare-dot after-dot"></span> After Solar
+          </div>
+          <div class="compare-metric">
+            <span>Monthly Bill</span>
+            <strong id="cmpAfter1">—</strong>
+          </div>
+          <div class="compare-metric">
+            <span>Yearly Bill</span>
+            <strong id="cmpAfter2">—</strong>
+          </div>
+          <div class="compare-metric">
+            <span>5-Year Cost</span>
+            <strong id="cmpAfter3">—</strong>
+          </div>
+          <div class="compare-metric">
+            <span>10-Year Cost</span>
+            <strong id="cmpAfter4">—</strong>
+          </div>
+        </div>
+      </div>
+      <div class="savings-highlight">
+        <div class="savings-block">
+          <span>Net 10-Year Profit</span>
+          <strong id="netProfit10">—</strong>
+        </div>
+        <div class="savings-block">
+          <span>Net 5-Year Profit</span>
+          <strong id="netProfit5">—</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Time Projections -->
+    <div class="projection-panel reveal" id="projectionPanel">
+      <h3 class="panel-title center-title">Cost Projection Timeline</h3>
+      <div class="projection-grid" id="projectionGrid">
+        <div class="proj-card">
+          <span class="proj-period">1 Month</span>
+          <span class="proj-val" id="proj1m">—</span>
+          <span class="proj-label">Current Bill</span>
+        </div>
+        <div class="proj-card">
+          <span class="proj-period">1 Year</span>
+          <span class="proj-val" id="proj1y">—</span>
+          <span class="proj-label">Without Solar</span>
+        </div>
+        <div class="proj-card highlight-proj">
+          <span class="proj-period">5 Years</span>
+          <span class="proj-val" id="proj5y">—</span>
+          <span class="proj-label">Savings Realized</span>
+        </div>
+        <div class="proj-card highlight-proj">
+          <span class="proj-period">10 Years</span>
+          <span class="proj-val" id="proj10y">—</span>
+          <span class="proj-label">Net Profit Zone</span>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ════════════════════════════════════ INSIGHTS ════════════════════════════════════ -->
+  <section id="insights" class="section insights-section">
+    <div class="section-header reveal">
+      <span class="section-tag">Step 03</span>
+      <h2 class="section-title">Intelligent Insights</h2>
+      <p class="section-sub">Precision recommendations derived from your actual usage data.</p>
+    </div>
+
+    <!-- Efficiency Score -->
+    <div class="efficiency-panel reveal" id="efficiencyPanel">
+      <div class="eff-left">
+        <div class="eff-score-ring">
+          <svg viewBox="0 0 120 120" class="score-svg">
+            <circle cx="60" cy="60" r="52" class="score-track" />
+            <circle cx="60" cy="60" r="52" class="score-fill" id="scoreFill" />
+          </svg>
+          <div class="score-center">
+            <span class="score-num" id="effScore">—</span>
+            <span class="score-label">/ 100</span>
+          </div>
+        </div>
+        <div class="eff-label-wrap">
+          <span class="eff-category" id="effCategory">—</span>
+          <div class="eff-badge" id="effBadge">—</div>
+        </div>
+      </div>
+      <div class="eff-right">
+        <h3>Efficiency Score Breakdown</h3>
+        <div class="eff-bars" id="effBars">
+          <div class="eff-bar-item">
+            <span>Consumption Level</span>
+            <div class="eff-bar-track"><div class="eff-bar-fill" id="barConsumption" style="width:0%"></div></div>
+            <span class="eff-bar-val" id="barConsumptionVal">0%</span>
+          </div>
+          <div class="eff-bar-item">
+            <span>Peak Load Factor</span>
+            <div class="eff-bar-track"><div class="eff-bar-fill" id="barPeak" style="width:0%"></div></div>
+            <span class="eff-bar-val" id="barPeakVal">0%</span>
+          </div>
+          <div class="eff-bar-item">
+            <span>Device Diversity</span>
+            <div class="eff-bar-track"><div class="eff-bar-fill" id="barDiversity" style="width:0%"></div></div>
+            <span class="eff-bar-val" id="barDiversityVal">0%</span>
+          </div>
+          <div class="eff-bar-item">
+            <span>Renewable Readiness</span>
+            <div class="eff-bar-track"><div class="eff-bar-fill" id="barRenew" style="width:0%"></div></div>
+            <span class="eff-bar-val" id="barRenewVal">0%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Culprit Devices -->
+    <div class="culprit-panel reveal" id="culpritPanel">
+      <h3 class="panel-title">⚠ Energy Culprit Report</h3>
+      <div class="culprit-grid" id="culpritGrid">
+        <p class="placeholder-text">Run analysis to reveal culprit devices.</p>
+      </div>
+    </div>
+
+    <!-- Smart Suggestions -->
+    <div class="suggestions-panel reveal" id="suggestionsPanel">
+      <h3 class="panel-title">💡 Smart Action Plan</h3>
+      <div class="suggestions-list" id="suggestionsList">
+        <p class="placeholder-text">Run analysis to generate personalized suggestions.</p>
+      </div>
+    </div>
+
+    <!-- Alerts -->
+    <div class="alert-panel reveal" id="alertPanel" style="display:none">
+      <div class="alert-box" id="alertBox">
+        <span class="alert-icon">🔴</span>
+        <div class="alert-content">
+          <strong id="alertTitle">High Usage Alert</strong>
+          <p id="alertMsg">Your energy consumption is critically high.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Appliance Reference Table -->
+    <div class="ref-table-panel reveal">
+      <h3 class="panel-title">📋 Appliance Reference Database</h3>
+      <div class="ref-table-wrap">
+        <table class="ref-table">
+          <thead>
+            <tr>
+              <th>Icon</th>
+              <th>Appliance</th>
+              <th>Rated Wattage</th>
+              <th>Avg Daily Use</th>
+              <th>Energy Class</th>
+              <th>Tip</th>
+            </tr>
+          </thead>
+          <tbody id="refTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════ EXPORT ════════════════════════════════════ -->
+  <section id="export" class="section export-section">
+    <div class="section-header reveal">
+      <span class="section-tag">Step 04</span>
+      <h2 class="section-title">Export & Reports</h2>
+      <p class="section-sub">Download your full energy audit as a password-protected Excel report.</p>
+    </div>
+
+    <div class="export-panel reveal">
+      <div class="export-preview" id="exportPreview">
+        <div class="preview-card">
+          <span class="preview-icon">📊</span>
+          <div class="preview-body">
+            <h4>Full Energy Audit Report</h4>
+            <p>Includes appliance data, consumption analysis, solar/wind sizing, ROI calculations, and 10-year projections.</p>
+            <ul class="preview-checklist">
+              <li>✔ Appliance Inventory Sheet</li>
+              <li>✔ Financial Analysis Sheet</li>
+              <li>✔ Renewable System Report Sheet</li>
+              <li>✔ Projection Timeline Sheet</li>
+            </ul>
+            <div class="export-meta">
+              <span>🔐 Password: <code>0101</code></span>
+              <span>Format: XLSX</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="export-actions">
+        <button class="btn btn-primary btn-large" onclick="exportExcel()">
+          <span>📥 Download Excel Report</span>
+        </button>
+        <button class="btn btn-outline btn-large" onclick="printSummary()">
+          <span>🖨 Print Summary</span>
+        </button>
+        <button class="btn btn-ghost btn-large" onclick="shareReport()">
+          <span>🔗 Copy Share Link</span>
+        </button>
+      </div>
+
+      <div class="report-summary" id="reportSummary">
+        <h4>Report Snapshot</h4>
+        <div class="snapshot-grid" id="snapshotGrid">
+          <p class="placeholder-text">Run analysis first to generate report snapshot.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════ FOOTER ════════════════════════════════════ -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="brand-icon">⚡</span>
+        <span class="brand-name">Watt<span class="brand-accent">Wise</span></span>
+      </div>
+      <p class="footer-copy">WattWise © 2026 — Smart Energy Intelligence</p>
+      <div class="footer-links">
+        <a href="#home">Home</a>
+        <a href="#analyzer">Analyzer</a>
+        <a href="#dashboard">Dashboard</a>
+        <a href="#insights">Insights</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="wattwise.js"></script>
+</body>
+</html>
